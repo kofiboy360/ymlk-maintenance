@@ -3,7 +3,7 @@
  * Plugin Name:       YMLK Maintenance
  * Plugin URI:        https://ymlktechnologies.com
  * Description:       A beautiful, interactive maintenance / coming-soon page that brands itself from each site (logo, name, photo). Keeps the site private while it is being built: only team roles you choose can log in and view it, and clients can get a secret preview link.
- * Version:           1.0.1
+ * Version:           1.0.2
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            YMLK Technologies
@@ -14,7 +14,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'YMLKM_VERSION', '1.0.1' );
+define( 'YMLKM_VERSION', '1.0.2' );
 define( 'YMLKM_FILE', __FILE__ );
 define( 'YMLKM_DIR', plugin_dir_path( __FILE__ ) );
 define( 'YMLKM_URL', plugin_dir_url( __FILE__ ) );
@@ -211,15 +211,12 @@ final class YMLK_Maintenance {
 
 		if ( 'login' === $action ) {
 			$user = wp_signon( array(
-				'user_login'    => sanitize_text_field( wp_unslash( $_POST['log'] ?? '' ) ),
-				'user_password' => (string) wp_unslash( $_POST['pwd'] ?? '' ), // phpcs:ignore
+				'user_login'    => sanitize_text_field( wp_unslash( $_POST['ymlkm_log'] ?? '' ) ),
+				'user_password' => (string) wp_unslash( $_POST['ymlkm_pwd'] ?? '' ), // phpcs:ignore
 				'remember'      => ! empty( $_POST['rememberme'] ),
 			), is_ssl() );
 			if ( is_wp_error( $user ) ) {
-				$msg = $user->get_error_message();
-				// Keep it generic, unless another security plugin needs to say something specific (2FA etc.).
-				$generic = in_array( $user->get_error_code(), array( 'invalid_username', 'incorrect_password', 'invalid_email', 'empty_password', 'empty_username' ), true );
-				self::$notice = array( 'error', $generic ? 'The email or password is not correct.' : wp_strip_all_tags( $msg ), 'login' );
+				self::$notice = array( 'error', self::login_error( $user, sanitize_text_field( wp_unslash( $_POST['ymlkm_log'] ?? '' ) ) ), 'login' );
 				return;
 			}
 			if ( ! self::user_allowed( $user ) ) {
@@ -249,6 +246,27 @@ final class YMLK_Maintenance {
 			}
 			self::$notice = array( 'ok', 'Thank you! We will email you as soon as we launch.', 'notify' );
 		}
+	}
+
+	/** Clear sign-in messages: unknown email, wrong password, missing fields, or the security plugin's own message. */
+	private static function login_error( $error, $login ) {
+		$code = $error->get_error_code();
+		$is_email = is_email( $login );
+		if ( in_array( $code, array( 'incorrect_password', 'invalid_username', 'invalid_email' ), true ) ) {
+			$exists = $is_email ? (bool) get_user_by( 'email', $login ) : (bool) get_user_by( 'login', $login );
+			if ( ! $exists ) {
+				return $is_email ? 'We could not find an account with that email address. Please check it for typing mistakes.' : 'We could not find an account with that username. Try your email address instead.';
+			}
+			if ( 'incorrect_password' === $code ) {
+				return 'That password is not correct. Please try again, or use "Forgot password?" to choose a new one.';
+			}
+			return 'Please sign in with your email address.';
+		}
+		if ( in_array( $code, array( 'empty_username', 'empty_password' ), true ) ) {
+			return 'Please enter both your email address and your password.';
+		}
+		$msg = trim( wp_strip_all_tags( $error->get_error_message() ) );
+		return $msg ? $msg : 'We could not sign you in. Please check your details and try again.';
 	}
 
 	/** Best photo / logo for this site. */

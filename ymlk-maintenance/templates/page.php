@@ -130,8 +130,8 @@ $icons = array(
 			<form method="post" action="" class="ym-login">
 				<input type="hidden" name="ymlkm_action" value="login">
 				<input type="hidden" name="_ymlkm" value="<?php echo esc_attr( wp_create_nonce( 'ymlkm_login' ) ); ?>">
-				<label><span>Email or username</span><input type="text" name="log" autocomplete="username" required></label>
-				<label><span>Password</span><input type="password" name="pwd" autocomplete="current-password" required></label>
+				<label><span>Email or username</span><input type="text" name="ymlkm_log" autocomplete="username" required value="<?php echo esc_attr( sanitize_text_field( wp_unslash( $_POST['ymlkm_log'] ?? '' ) ) ); ?>"></label>
+				<label><span>Password</span><input type="password" name="ymlkm_pwd" autocomplete="current-password" required></label>
 				<div class="ym-row">
 					<label class="ym-check"><input type="checkbox" name="rememberme" value="1"> Keep me signed in</label>
 					<a href="<?php echo esc_url( wp_lostpassword_url() ); ?>">Forgot password?</a>
