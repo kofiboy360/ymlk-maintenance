@@ -1,0 +1,11 @@
+{
+  "version": "1.0.1",
+  "package": "dist/ymlk-maintenance-1.0.1.zip",
+  "description": "Branded, interactive maintenance / coming-soon page with team login and secret preview links.",
+  "homepage": "https://ymlktechnologies.com",
+  "requires": "6.0",
+  "tested": "7.1",
+  "requires_php": "7.4",
+  "released": "2026-12-03",
+  "changelog": "<h4>1.0.1</h4><ul><li>Automatic updates from GitHub.</li></ul><h4>1.0.0</h4><ul><li>First release.</li></ul>"
+}
